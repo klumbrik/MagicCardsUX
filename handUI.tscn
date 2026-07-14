@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://dlx68gkwonpoq"]
+[gd_scene load_steps=3 format=3 uid="uid://dlx68gkwonpoq"]
 
 [ext_resource type="Script" uid="uid://mpv51ufyct8x" path="res://hand_ui.gd" id="1_b0wbq"]
+[ext_resource type="Script" uid="uid://c0fjfb0av7q6a" path="res://reserve_mode_ui.gd" id="2_70ahi"]
 
 [node name="Control" type="Control"]
 layout_mode = 3
@@ -90,6 +91,7 @@ offset_right = 557.6008
 offset_bottom = -29.8797
 grow_horizontal = 2
 grow_vertical = 0
+script = ExtResource("2_70ahi")
 
 [node name="ReserveSlot1" type="HBoxContainer" parent="Reserves"]
 custom_minimum_size = Vector2(150, 250)

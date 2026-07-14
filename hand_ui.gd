@@ -10,6 +10,7 @@ extends Control
 }
 
 const ANIM_DURATION := 0.2   # длительность анимаций
+var original_reserve_pos: Vector2   # запоминаем исходную позицию контейнера
 
 func _ready() -> void:
 	MainSceneManager.slot_changed.connect(_on_slot_changed)
@@ -17,6 +18,12 @@ func _ready() -> void:
 	MainSceneManager.card_played.connect(_on_card_played)
 	MainSceneManager.card_reserved.connect(_on_card_reserved)
 	MainSceneManager.reserve_full.connect(_on_reserve_full)
+	MainSceneManager.swap_reserve_mode.connect(_on_swap_reserve_mode)
+
+	# сохраняем исходную позицию контейнера резерва
+	original_reserve_pos = $Reserves.global_position
+
+
 
 # --- перемещения ---
 func _on_slot_changed(card: Card, from_slot: String, to_slot: String) -> void:
@@ -166,6 +173,29 @@ func _on_card_reserved(card: Card, to_slot: String) -> void:
 	tween.parallel().tween_property(card_scene, "global_position", target_pos, ANIM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.parallel().tween_property(card_scene, "scale", scale_factor, ANIM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_callback(Callable(self, "_finalize_move").bind(card_scene, slot_nodes[to_slot], card))
+
+
+
+# --- swap reserve ---
+func _on_swap_reserve_mode(active: bool) -> void:
+	var tween = create_tween()
+	var reserve_container = $Reserves
+
+	if active:
+		# затухаем все слоты кроме резерва
+		for key in ["active", "predict1", "predict2"]:
+			tween.parallel().tween_property(slot_nodes[key], "modulate:a", 0.0, ANIM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+		# перемещаем контейнер резерва в центр активного
+		var target_pos = slot_nodes["active"].get_global_position()
+		tween.parallel().tween_property(reserve_container, "global_position", target_pos, ANIM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		# возвращаем слоты обратно
+		for key in ["active", "predict1", "predict2"]:
+			tween.parallel().tween_property(slot_nodes[key], "modulate:a", 1.0, ANIM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+		# возвращаем контейнер резерва в исходную точку
+		tween.parallel().tween_property(reserve_container, "global_position", original_reserve_pos, ANIM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _on_reserve_full(card: Card) -> void:
 	if slot_nodes["active"].get_child_count() == 0:
